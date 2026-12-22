@@ -2,7 +2,7 @@
 
 A personal voice layer for a Mac. You hold a key and talk. Tandem types your words, answers a question, or controls the Mac. It speaks back, so you read less.
 
-**Watch first:** the 97 second tutorial.
+**Watch first:** the 97 second tutorial. GitHub starts it without sound, so click the speaker icon in the player.
 
 https://github.com/user-attachments/assets/2b094421-44c3-442c-973c-8bf5733cd4fc
 
