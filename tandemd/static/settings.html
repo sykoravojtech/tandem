@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Tandem Settings</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--win:#f5f5f7;--side:#e9e9ee;--card:#fff;--fg:#1a1c21;--mut:#6e7280;--line:#ececf0;--bd:#d9dbe1;--field:#f1f2f5;--off:#c9ccd4;--acc:#FF7A00;--tint:rgba(255,122,0,.14)}
+@media(prefers-color-scheme:dark){:root{--win:#1c1c20;--side:#141417;--card:#26272c;--fg:#f2f3f5;--mut:#9396a3;--line:#34353c;--bd:#34353c;--field:#1a1a1e;--off:#4d4f58;--tint:rgba(255,122,0,.2)}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:flex;font:13px/1.4 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;background:var(--win);color:var(--fg);overflow:hidden;-webkit-user-select:none;user-select:none;cursor:default}
+/* The window has no system title bar: the page draws the top area, and the close button sits over the sidebar. */
+nav{width:172px;flex:none;background:var(--side);border-right:1px solid var(--bd);padding:14px 10px 10px;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:9px;padding:0 8px 14px;font-weight:650;font-size:15px;letter-spacing:-.01em}
+.brand svg{color:var(--acc)}
+nav button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;font:inherit;color:var(--fg);background:none;border:0;border-radius:8px;padding:7px 9px;margin:0 0 2px;cursor:pointer}
+nav button svg{color:var(--mut);flex:none}
+nav button:hover{background:rgba(128,128,140,.14)}
+nav button.on{background:var(--tint);font-weight:600}
+nav button.on svg{color:var(--acc)}
+.state{margin-top:auto;display:flex;align-items:center;gap:7px;padding:8px;color:var(--mut);font-size:11.5px}
+.dot{width:7px;height:7px;border-radius:50%;background:#34c759}.dot.off{background:#ff453a}
+main{flex:1;min-width:0;display:flex;flex-direction:column}
+#panes{flex:1;overflow:auto;padding:18px 26px 20px}
+section{display:none}section.on{display:block}
+h1{margin:0;font-size:19px;font-weight:650;letter-spacing:-.015em}
+.sub{margin:3px 0 16px;color:var(--mut)}
+h4{margin:18px 4px 7px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.card{background:var(--card);border-radius:11px;box-shadow:0 0 0 .5px var(--bd),0 1px 2px rgba(0,0,0,.06)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 13px;min-height:44px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row>span{flex:1;min-width:0}
+.row small{display:block;color:var(--mut);font-size:11.5px;margin-top:1px}
+.row input:not([type=checkbox]),.row select{font:inherit;color:inherit;background:var(--field);border:1px solid var(--bd);border-radius:7px;padding:5px 8px;width:200px;min-width:0;-webkit-user-select:text;user-select:text}
+.row input[type=number]{width:90px}
+.row input:focus,.row select:focus{outline:2px solid var(--acc);outline-offset:-1px;border-color:transparent}
+.hint{color:var(--mut);font-size:11.5px;margin:8px 4px 0}
+kbd{font:600 12px -apple-system,system-ui,sans-serif;background:var(--field);border:1px solid var(--bd);border-bottom-width:2px;border-radius:6px;padding:3px 8px;white-space:nowrap}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:34px;height:20px;border-radius:10px;background:var(--off);position:relative;cursor:pointer;flex:none;margin:0;transition:.15s}
+input[type=checkbox]::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:.15s}
+input[type=checkbox]:checked{background:var(--acc)}input[type=checkbox]:checked::after{left:16px}
+#msg{position:fixed;right:18px;bottom:14px;background:var(--card);box-shadow:0 0 0 .5px var(--bd),0 4px 14px rgba(0,0,0,.25);border-radius:8px;padding:6px 12px;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none}
+#msg.on{opacity:1}#msg.bad{color:#ff453a}
+</style></head><body>
+<nav id="nav">
+<div class="brand"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="1" y="9" width="2.6" height="6" rx="1.3"/><rect x="5.8" y="6" width="2.6" height="12" rx="1.3"/><rect x="10.7" y="3" width="2.6" height="18" rx="1.3"/><rect x="15.6" y="6" width="2.6" height="12" rx="1.3"/><rect x="20.4" y="9" width="2.6" height="6" rx="1.3"/></svg>Tandem</div>
+<div id="items"></div>
+<div class="state"><span class="dot" id="dot"></span><span id="state">Running</span></div>
+</nav>
+<main>
+<div id="panes">
+
+<section id="general" data-icon="M12 12a4 4 0 100-8 4 4 0 000 8zm-7 8a7 7 0 0114 0"><h1>General</h1><p class="sub">What Tandem does right now, and the two keys.</p>
+<div class="card"><label class="row"><span>Listen<small>Off: Tandem never opens the microphone for a question. You answer on the card</small></span><input type="checkbox" data-k="answer_by_voice"></label>
+<label class="row"><span>Speak<small>Off: Tandem is silent. Replies and questions show as text only</small></span><input type="checkbox" data-k="tts.enabled"></label>
+<label class="row"><span>Sounds<small>Soft cues: it listens, it stopped listening, it still works</small></span><input type="checkbox" data-k="sounds"></label>
+<label class="row"><span>Sessions may speak<small>Other Claude sessions can talk to you and hear your answer</small></span><input type="checkbox" data-k="sessions_may_speak"></label></div>
+<h4>The two keys</h4>
+<div class="card">
+<div class="row"><span>Dictate<small>Your words go into the field you are in</small></span><kbd data-key="dictate"></kbd></div>
+<div class="row"><span>Tandem<small>Ask a question or give a command</small></span><kbd data-key="control"></kbd></div></div>
+<p class="hint">Hold a key to talk and release it. Or tap it, talk, then tap it again or press Enter. Esc cancels and runs nothing.</p></section>
+
+<section id="speech" data-icon="M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3"><h1>Speech to text</h1><p class="sub">How Tandem hears you.</p>
+<div class="card">
+<label class="row"><span>Engine<small>Gemini Live is fast and uses no memory</small></span><select data-k="stt.engine"><option value="gemini_live">Gemini Live</option><option value="whisper_local">Whisper on this Mac</option></select></label>
+<label class="row"><span>Language</span><select data-k="stt.language"><option value="en">English</option><option value="cs">Czech</option></select></label></div></section>
+
+<section id="voice" data-icon="M4 9v6h4l5 4V5L8 9H4zm12.5-.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"><h1>Text to speech</h1><p class="sub">How Tandem talks back.</p>
+<div class="card">
+<label class="row"><span>Engine</span><select data-k="tts.engine"><option value="gemini">Gemini</option><option value="macos_say">macOS voice</option></select></label>
+<label class="row"><span>Voice<small>A Gemini voice name</small></span><input data-k="tts.voice" list="voices" placeholder="Kore"></label></div>
+<datalist id="voices"><option>Iapetus<option>Kore<option>Charon<option>Puck<option>Fenrir<option>Orus<option>Algieba<option>Aoede<option>Leda<option>Zephyr</datalist></section>
+
+<section id="brain" data-icon="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3z"><h1>Brain</h1><p class="sub">The model that thinks and acts.</p>
+<div class="card">
+<label class="row"><span>Model<small>Sonnet is the fast default</small></span><select data-k="brain.model"><option value="sonnet">Sonnet</option><option value="opus">Opus</option><option value="haiku">Haiku</option></select></label>
+<label class="row"><span>Effort</span><select data-k="brain.effort"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+<label class="row"><span>Fast router<small>Runs simple commands without the model</small></span><select data-k="router.engine"><option value="none">Off</option><option value="local_match">Local matcher</option><option value="jev">Jev</option></select></label></div></section>
+
+<section id="hotkeys" data-icon="M3 7h18v10H3V7zm4 3h1m3 0h1m3 0h1M7 14h10"><h1>Hotkeys</h1><p class="sub">Change a key, then use it at once.</p>
+<div class="card">
+<label class="row"><span>Dictate</span><input data-k="hotkeys.dictate"></label>
+<label class="row"><span>Tandem<small>Questions and commands</small></span><input data-k="hotkeys.control"></label></div>
+<p class="hint">A key alone: rightalt, rightcmd, rightctrl, rightshift. Or a combo: alt+space, ctrl+alt+d.</p></section>
+
+<section id="advanced" data-icon="M4 7h10m4 0h2M4 17h4m4 0h8M14 5v4M8 15v4"><h1>Advanced</h1><p class="sub">You do not need these often.</p>
+<div class="card">
+<label class="row"><span>Your name<small>Tandem uses it now and then</small></span><input data-k="user_name" placeholder="Your first name"></label>
+<label class="row"><span>Keys file<small>A .env file. Tandem reads keys from it by name</small></span><input data-k="env_file" placeholder="~/path/to/.env"></label>
+<label class="row"><span>Voice model</span><input data-k="tts.model" placeholder="gemini-3.8-flash-lite-tts"></label>
+<label class="row"><span>Router threshold<small>How sure the fast router must be, 0 to 1</small></span><input type="number" step="0.05" min="0" max="1" data-k="router.threshold"></label>
+<label class="row"><span>Tap time (ms)<small>A shorter press counts as a tap</small></span><input type="number" min="100" max="1000" step="50" data-k="tap_ms"></label>
+<label class="row"><span>Answer delay (s)<small>The quiet time after your last word</small></span><input type="number" min="1" max="15" step="0.5" data-k="live_pause_s"></label>
+<label class="row"><span>Listening limit (s)<small>Listening stops by itself after this time</small></span><input type="number" min="10" max="600" step="10" data-k="max_listen_s"></label>
+<label class="row"><span>Hard task command<small>Starts a bigger session for a hard task</small></span><input data-k="brain.escalate_cmd" placeholder="optional command"></label></div>
+<p class="hint">Key values are never shown here.</p></section>
+</div>
+</main>
+<div id="msg"></div>
+<script>
+let cfg = {};
+const els = [...document.querySelectorAll("[data-k]")];
+const secs = [...document.querySelectorAll("section")];
+const items = document.getElementById("items"), msg = document.getElementById("msg");
+const show = id => { if (!secs.some(s => s.id === id)) id = secs[0].id;
+  secs.forEach(s => s.classList.toggle("on", s.id === id));
+  [...items.children].forEach(b => b.classList.toggle("on", b.dataset.id === id)); };
+for (const s of secs) { const b = document.createElement("button");
+  b.dataset.id = s.id;
+  b.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${s.dataset.icon}"/></svg>`;
+  b.append(s.querySelector("h1").textContent);
+  b.onclick = () => { location.hash = s.id; }; items.appendChild(b); }
+addEventListener("hashchange", () => show(location.hash.slice(1)));
+show(location.hash.slice(1));
+const walk = k => { const p = k.split("."), last = p.pop(); let o = cfg;
+  for (const s of p) o = o[s] = (o[s] && typeof o[s] === "object") ? o[s] : {};
+  return [o, last]; };
+const NAMES = {rightalt: "Right ⌥", rightcmd: "Right ⌘", rightctrl: "Right ⌃", rightshift: "Right ⇧", alt: "⌥", cmd: "⌘", ctrl: "⌃", shift: "⇧", space: "Space"};
+const pretty = spec => NAMES[spec] || String(spec || "").split("+").map(p => NAMES[p] || p.toUpperCase()).join(" ");
+const caps = () => document.querySelectorAll("[data-key]").forEach(k => k.textContent = pretty((cfg.hotkeys || {})[k.dataset.key]));
+const say = (text, bad) => { msg.textContent = text; msg.className = "on" + (bad ? " bad" : ""); clearTimeout(say.t); say.t = setTimeout(() => msg.className = "", 1400); };
+fetch("/config").then(r => r.json()).then(c => { cfg = c; for (const e of els) {
+  const [o, k] = walk(e.dataset.k), v = o[k];
+  if (e.type === "checkbox") e.checked = !!v;
+  else { if (v !== undefined && v !== "" && e.tagName === "SELECT" && ![...e.options].some(x => x.value === String(v))) e.add(new Option(v));
+    e.value = v ?? ""; } } caps(); });
+// Every change saves at once. The page posts the whole config, so keys it does not show are kept.
+const save = async () => {
+  for (const e of els) { const [o, k] = walk(e.dataset.k);
+    if (e.type === "number" && e.value === "") continue; // an empty number keeps the old value
+    o[k] = e.type === "checkbox" ? e.checked : e.type === "number" ? Number(e.value) : e.value; }
+  try { const r = await fetch("/config", {method: "POST", body: JSON.stringify(cfg)}); say(r.ok ? "Saved" : "Save failed", !r.ok); }
+  catch (e) { say("Tandem is not running", true); }
+  caps(); };
+els.forEach(e => e.addEventListener("change", save));
+const ping = () => fetch("/health").then(r => r.ok, () => false).then(ok => {
+  document.getElementById("dot").className = "dot" + (ok ? "" : " off");
+  document.getElementById("state").textContent = ok ? "Running" : "Not running"; });
+ping(); setInterval(ping, 5000);
+</script></body></html>

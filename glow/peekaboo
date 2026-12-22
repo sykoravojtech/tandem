@@ -1,0 +1,46 @@
+#!/bin/zsh
+# Wrapper on PATH ahead of Homebrew: shows the orange glow around the target window, then runs the real peekaboo.
+real=/opt/homebrew/bin/peekaboo
+dir=${0:A:h}
+state=$HOME/.peekaboo/glow-target
+
+case $1 in
+  see|click|type|press|hotkey|scroll|drag|swipe|move|menu|dialog|window|app|image|capture|paste|set-value|perform-action)
+    target="app:frontmost"
+    args=("$@")
+    for ((i = 1; i < ${#args}; i++)); do
+      case ${args[i]} in
+        --app) target="app:${args[i+1]}" ;;
+        --pid) target="pid:${args[i+1]}" ;;
+        --window-id) target="wid:${args[i+1]}" ;;
+      esac
+    done
+    [[ $target == app:PID:* ]] && target="pid:${target#app:PID:}"
+    # One session at a time controls the Mac. Reading the screen needs no lock. With Tandem not running, all is allowed.
+    case $1 in see|image|capture) ;; *)
+      who=${TANDEM_HANDS:-${CLAUDE_CODE_SESSION_ID:-shell}}
+      paused=0
+      while :; do
+        code=$(curl -s -m 1 -o /tmp/tandem-hands.$$ -w '%{http_code}' -X POST -H 'content-type: application/json' \
+          -d "{\"name\":\"$who\"}" http://127.0.0.1:${TANDEM_PORT:-7411}/hands/use 2>/dev/null)
+        [[ $code == 423 && $paused -lt 120 ]] || break  # 423: the person uses the mouse. Wait until it is quiet.
+        paused=$((paused + 1)); sleep 1
+      done
+      if [[ $paused -gt 0 ]]; then
+        print -u2 "peekaboo: paused for ${paused} s while the person used the mouse. The screen can be different now: look again (see), then go on."
+        rm -f /tmp/tandem-hands.$$; exit 75
+      fi
+      if [[ $code == 409 ]]; then
+        print -u2 "peekaboo: another session controls the Mac now ($(sed -E "s/.*\"holder\": \"([^\"]*)\".*/\1/" /tmp/tandem-hands.$$)). Wait about 60 s, or ask the person. Do not go around this."
+        rm -f /tmp/tandem-hands.$$; exit 75
+      fi
+      rm -f /tmp/tandem-hands.$$ ;;
+    esac
+    mkdir -p ${state:h}
+    print -r -- $target > $state
+    pgrep -qx pb-glow || (nohup $dir/pb-glow >/dev/null 2>&1 &)
+    $real "$@"; rc=$?
+    touch $state  # keep the glow about 4 s after the last action
+    exit $rc ;;
+esac
+exec $real "$@"

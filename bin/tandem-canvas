@@ -1,0 +1,10 @@
+#!/usr/bin/env python3
+"""Open or close the canvas panel: `tandem-canvas show` or `tandem-canvas hide`."""
+import json, os, sys, urllib.request
+what = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ("show", "hide") else sys.exit(__doc__)
+try:
+    port = json.load(open(os.path.expanduser(os.environ.get("TANDEM_CONFIG", "~/.config/tandem/config.json")))).get("port", 7411)
+except (OSError, ValueError):
+    port = 7411
+urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{port}/canvas/{what}", data=b"{}", method="POST"), timeout=5)
+print(f"canvas {what}")

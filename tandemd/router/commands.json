@@ -1,0 +1,282 @@
+[
+ {
+  "id": "open_app",
+  "phrases": [
+   "open {app}",
+   "launch {app}",
+   "start {app}",
+   "switch to {app}",
+   "open up {app}",
+   "open {app} app",
+   "go to {app}"
+  ],
+  "argv": [
+   "open",
+   "-a",
+   "{app}"
+  ],
+  "say": ""
+ },
+ {
+  "id": "quit_app",
+  "phrases": [
+   "quit {app}",
+   "quit {app} app",
+   "exit {app}"
+  ],
+  "argv": [
+   "osascript",
+   "-e",
+   "tell application \"{app}\" to quit"
+  ],
+  "say": ""
+ },
+ {
+  "id": "volume_up",
+  "phrases": [
+   "volume up",
+   "turn volume up",
+   "turn it up",
+   "louder",
+   "increase volume",
+   "raise volume",
+   "turn up volume",
+   "turn up the volume"
+  ],
+  "argv": [
+   "osascript",
+   "-e",
+   "set volume output volume (((output volume of (get volume settings))) + 10) without output muted"
+  ],
+  "say": ""
+ },
+ {
+  "id": "volume_down",
+  "phrases": [
+   "volume down",
+   "turn volume down",
+   "turn it down",
+   "quieter",
+   "decrease volume",
+   "lower volume",
+   "turn down volume",
+   "lower the volume"
+  ],
+  "argv": [
+   "osascript",
+   "-e",
+   "set volume output volume (((output volume of (get volume settings))) - 10) without output muted"
+  ],
+  "say": ""
+ },
+ {
+  "id": "mute",
+  "phrases": [
+   "mute",
+   "mute volume",
+   "mute sound",
+   "mute audio",
+   "mute it"
+  ],
+  "argv": [
+   "osascript",
+   "-e",
+   "set volume with output muted"
+  ],
+  "say": ""
+ },
+ {
+  "id": "unmute",
+  "phrases": [
+   "unmute",
+   "unmute volume",
+   "unmute sound",
+   "unmute audio",
+   "unmute it"
+  ],
+  "argv": [
+   "osascript",
+   "-e",
+   "set volume without output muted"
+  ],
+  "say": ""
+ },
+ {
+  "id": "close_tab",
+  "phrases": [
+   "close tab",
+   "close this tab",
+   "close current tab",
+   "close window",
+   "close this window",
+   "close current window"
+  ],
+  "argv": [
+   "osascript",
+   "-e",
+   "tell application \"System Events\" to keystroke \"w\" using command down"
+  ],
+  "say": ""
+ },
+ {
+  "id": "new_tab",
+  "phrases": [
+   "new tab",
+   "open new tab",
+   "open a new tab"
+  ],
+  "argv": [
+   "osascript",
+   "-e",
+   "tell application \"System Events\" to keystroke \"t\" using command down"
+  ],
+  "say": ""
+ },
+ {
+  "id": "close_canvas",
+  "phrases": [
+   "close canvas",
+   "close canvas tab",
+   "close tandem canvas",
+   "close the canvas",
+   "close the canvas tab",
+   "close the panel",
+   "hide the canvas"
+  ],
+  "argv": [
+   "tandem-canvas",
+   "hide"
+  ],
+  "say": ""
+ },
+ {
+  "id": "play_pause",
+  "phrases": [
+   "pause",
+   "play",
+   "pause music",
+   "play music",
+   "pause media",
+   "play media",
+   "pause the music",
+   "resume music",
+   "resume",
+   "toggle play"
+  ],
+  "argv": [
+   "osascript",
+   "-e",
+   "tell application \"Music\" to playpause"
+  ],
+  "say": ""
+ },
+ {
+  "id": "screenshot",
+  "phrases": [
+   "take screenshot",
+   "take a screenshot",
+   "screenshot",
+   "screenshot to clipboard"
+  ],
+  "argv": [
+   "screencapture",
+   "-c"
+  ],
+  "say": "Copied"
+ },
+ {
+  "id": "listening_off",
+  "phrases": [
+   "turn on quiet mode",
+   "turn quiet mode on",
+   "quiet mode on",
+   "switch to quiet mode",
+   "quiet mode",
+   "turn off listening mode",
+   "turn listening mode off",
+   "listening mode off",
+   "turn off listening",
+   "turn listening off",
+   "listening off",
+   "go quiet",
+   "stop listening for answers"
+  ],
+  "argv": [
+   "tandem",
+   "listen",
+   "off"
+  ],
+  "say": "Quiet mode. I will not listen for answers."
+ },
+ {
+  "id": "listening_on",
+  "phrases": [
+   "turn off quiet mode",
+   "turn quiet mode off",
+   "quiet mode off",
+   "turn on listening mode",
+   "turn listening mode on",
+   "listening mode on",
+   "switch to listening mode",
+   "listening mode",
+   "turn on listening",
+   "listening on",
+   "you can listen"
+  ],
+  "argv": [
+   "tandem",
+   "listen",
+   "on"
+  ],
+  "say": "Listening is on."
+ },
+ {
+  "id": "speaking_off",
+  "phrases": [
+   "turn off speaking mode",
+   "turn speaking mode off",
+   "speaking mode off",
+   "turn off speaking",
+   "turn speaking off",
+   "speaking off",
+   "turn on silent mode",
+   "turn silent mode on",
+   "silent mode on",
+   "switch to silent mode",
+   "silent mode",
+   "mute yourself",
+   "be silent",
+   "stop speaking"
+  ],
+  "argv": [
+   "tandem",
+   "speak",
+   "off"
+  ],
+  "say": ""
+ },
+ {
+  "id": "speaking_on",
+  "phrases": [
+   "turn on speaking mode",
+   "turn speaking mode on",
+   "speaking mode on",
+   "switch to speaking mode",
+   "speaking mode",
+   "turn off silent mode",
+   "turn silent mode off",
+   "silent mode off",
+   "turn on speaking",
+   "speaking on",
+   "you can speak",
+   "speak again",
+   "unmute yourself"
+  ],
+  "argv": [
+   "tandem",
+   "speak",
+   "on"
+  ],
+  "say": "Speaking is on."
+ }
+]

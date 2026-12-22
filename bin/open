@@ -1,0 +1,10 @@
+#!/bin/zsh
+# `open` for Tandem's own commands: runs the real open, then shows the orange glow around the app it opened.
+/usr/bin/open "$@"; rc=$?
+target="app:frontmost"
+args=("$@")
+for ((i = 1; i < ${#args}; i++)); do [[ ${args[i]} == -a ]] && target="app:${args[i+1]}"; done
+state=$HOME/.peekaboo/glow-target
+mkdir -p ${state:h}
+(sleep 0.6; print -r -- $target > $state; pgrep -qx pb-glow || nohup ${0:A:h:h}/glow/pb-glow >/dev/null 2>&1) &!
+exit $rc

@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Compact view of one app for the brain: `tandem-see <App> [--ocr]`.
+Raw `peekaboo see --json` is about 60 KB per window; this prints one short line per useful element.
+Installed twice: as tandem-click it clicks an element first: `tandem-click <App> <elem_id>`."""
+import json, os, subprocess, sys, time
+
+args = sys.argv[1:]
+if not args:
+    sys.exit(__doc__)
+app = args[0]
+if os.path.basename(sys.argv[0]) == "tandem-click":
+    r = subprocess.run(["peekaboo", "click", "--app", app, "--on", args[1], "--foreground", "--json"], capture_output=True, text=True)
+    try:
+        ok = json.loads(r.stdout).get("success")
+    except ValueError:
+        ok = False
+    if not ok:
+        sys.exit(f"click failed: {(r.stdout or r.stderr)[:300]}")
+    print(f"clicked {args[1]}")
+    time.sleep(0.6)  # let the UI settle before the next look
+    args = [app]
+cmd = ["peekaboo", "see", "--app", app, "--json", "--path", "/tmp/tandem-pb.png"] + [a for a in args[1:] if a == "--ocr"]
+def see(cmd):
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    try:
+        return json.loads(r.stdout)
+    except ValueError:
+        sys.exit(f"see failed: {(r.stdout or r.stderr)[:300]}")
+
+
+d = see(cmd)
+if not d.get("success") and "Retry once" in str(d.get("error")):  # Peekaboo asks for one retry on a partial read
+    time.sleep(0.5)
+    d = see(cmd)
+if not d.get("success"):
+    # Peekaboo 4.9.12 refuses with "inconsistent response evidence: window title" after a window changes its title
+    # (System Settings does on every pane). Naming the window by id works.
+    w = (see(["peekaboo", "window", "list", "--app", app, "--json"]).get("data") or {}).get("windows", [])
+    w = [x for x in w if x.get("is_on_screen")] or w
+    if w:
+        d = see(["peekaboo", "see", "--window-id", str(sorted(w, key=lambda x: not x.get("is_key"))[0]["window_id"])] + cmd[4:])
+if not d.get("success"):
+    sys.exit(f"see failed: {d.get('error', {}).get('message', '')[:300]}")
+d = d["data"]
+print(f"window: {d.get('window_title')}")
+rows = []
+for e in d.get("ui_elements", []):
+    label = " ".join((e.get("label") or e.get("title") or e.get("value") or "").split())[:70]
+    if label and e.get("role") not in ("group", "other"):
+        rows.append((not e.get("is_actionable"), f"{e['id']} {e.get('role')} {label}"))
+rows.sort(key=lambda x: x[0])  # clickable elements first
+for _, line in rows[:160]:
+    print(line)
+if len(rows) > 160:
+    print(f"... {len(rows) - 160} more text elements not shown")

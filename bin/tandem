@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Tandem from a terminal or an agent session.
+  tandem say "text"        speak the text (the pill shows it)
+  tandem ask "question" [--show page.html] [--options "Yes,No,Wait"]
+                           speak the question, listen, print the spoken answer (exit 1: the person cancelled).
+                           The card is open while the person answers: it shows the page (or only the question),
+                           a button per option and a text box. The answer is the spoken words, the button or the text.
+                           Both take --until HH:MM or --for 90m|2h with off: the switch turns on again by itself.
+  tandem do "text"         give Tandem a task on the Mac or a question, the same as speaking it on the key.
+                           It waits and prints the reply. A session uses this for all computer control.
+  tandem listen on|off     off: the microphone stays closed for questions and the card takes the answer (`quiet on` is the same)
+  tandem speak on|off      off: Tandem is silent and shows text only
+  tandem show <file.html> [--size wide|full]  show a page in the side panel
+                           (also on ask --show). The panel grows to fit a wide page by itself;
+                           a page can also ask with <meta name="tandem-size" content="wide">
+  tandem hide              close the side panel
+  tandem voice on|off      let sessions speak, or not (exit 2 from say and ask when it is off: use text)
+  tandem hands             show which session controls the Mac; `tandem hands release` frees it
+Set TANDEM_FROM to the name of your session, so the person and Tandem know who speaks.
+"""
+import json, os, shutil, sys, urllib.error, urllib.request
+try:
+    port = json.load(open(os.path.expanduser(os.environ.get("TANDEM_CONFIG", "~/.config/tandem/config.json")))).get("port", 7411)
+except (OSError, ValueError):
+    port = 7411
+WHO = os.environ.get("TANDEM_FROM", "")
+
+
+def show(page, root=True):
+    canvas = os.path.expanduser("~/.tandem/canvas")
+    os.makedirs(canvas, exist_ok=True)
+    shutil.copyfile(page, os.path.join(canvas, "index.html"))
+    # the page folder: its relative links, images and videos load from there (none for a page Tandem made)
+    open(os.path.join(canvas, "root"), "w").write(os.path.dirname(os.path.abspath(page)) if root else "")
+    size = sys.argv[sys.argv.index("--size") + 1] if "--size" in sys.argv[:-1] else None
+    call("/canvas/show", {"size": size})
+
+
+def call(path, body=None, timeout=600):
+    data = None if body is None else json.dumps(body).encode()
+    req = urllib.request.Request(f"http://127.0.0.1:{port}{path}", data=data, headers={"content-type": "application/json"})
+    try:
+        return json.load(urllib.request.urlopen(req, timeout=timeout))
+    except urllib.error.HTTPError as e:
+        if e.code == 403:
+            print(json.load(e).get("reason", "refused"), file=sys.stderr); sys.exit(2)
+        raise
+
+
+cmd, arg = (sys.argv[1:] + ["", ""])[:2]
+if cmd == "say" and arg:
+    call("/say", {"text": arg, "from": WHO})
+elif cmd == "ask" and arg:
+    opt = lambda flag: sys.argv[sys.argv.index(flag) + 1] if flag in sys.argv[:-1] else None
+    page = opt("--show")
+    if not page:  # the card always opens, so there is always a button
+        import html, tempfile
+        page = tempfile.mkstemp(suffix=".html")[1]
+        open(page, "w").write(f'<!doctype html><meta charset="utf-8"><body style="margin:0;padding:20px 30px;font:600 19px/1.4 -apple-system,system-ui,sans-serif;background:#fafafc;color:#1a1c21">{html.escape(arg)}</body>')
+    show(page, root=bool(opt("--show")))
+    options = [o.strip() for o in (opt("--options") or "").split(",") if o.strip()] or None
+    import time
+    for attempt in range(6):  # the daemon can restart while the question is open: ask again, do not lose it
+        try:
+            if attempt:
+                show(page, root=bool(opt("--show")))
+            answer = call("/ask", {"text": arg, "from": WHO, "options": options})["answer"]
+            break
+        except (urllib.error.URLError, ConnectionError, json.JSONDecodeError):
+            time.sleep(5)
+    else:
+        sys.exit("tandem is not reachable")
+    try:
+        call("/canvas/hide", {})
+    except (urllib.error.URLError, ConnectionError):
+        pass
+    if answer is None:
+        sys.exit(1)
+    print(answer)
+elif cmd == "show" and arg:
+    show(arg)
+elif cmd == "hide":
+    if call("/asking").get("text") and "--force" not in sys.argv:  # another session's question card is open: keep it
+        sys.exit("a question card is open; it closes when the person answers (tandem hide --force closes it anyway)")
+    call("/canvas/hide", {})
+elif cmd == "voice" and arg in ("on", "off"):
+    cfg = call("/config")
+    cfg["sessions_may_speak"] = arg == "on"
+    call("/config", cfg)
+    print("voice for sessions is", arg)
+elif cmd in ("quiet", "listen", "speak") and arg in ("on", "off"):
+    import datetime, re
+    cfg = call("/config")
+    key = "speak" if cmd == "speak" else "listen"
+    on = arg == "on" if cmd != "quiet" else arg == "off"
+    if key == "speak":
+        cfg["tts"]["enabled"] = on
+    else:
+        cfg["answer_by_voice"] = on
+    cfg.setdefault("until", {}).pop(key, None)
+    note = ""
+    if not on and len(sys.argv) > 4 and sys.argv[3] in ("--until", "--for"):
+        now = datetime.datetime.now()
+        if sys.argv[3] == "--for":
+            n, unit = re.fullmatch(r"(\d+)\s*([mh])", sys.argv[4]).groups()
+            at = now + datetime.timedelta(minutes=int(n) * (60 if unit == "h" else 1))
+        else:
+            h, m = map(int, sys.argv[4].split(":"))
+            at = now.replace(hour=h, minute=m, second=0, microsecond=0)
+            if at <= now:
+                at += datetime.timedelta(days=1)
+        cfg["until"][key] = at.timestamp()
+        note = f" until {at:%H:%M}"
+    call("/config", cfg)
+    print(key, "is", "on" if on else "off" + note)
+elif cmd == "do" and arg:
+    r = call("/text", {"mode": "control", "text": (f"[Task from the session {WHO}] " if WHO else "") + arg, "wait": True})
+    print({"question": "Tandem asks you to approve first (answer on the pill): ", "error": "error: "}.get(r.get("kind"), "") + (r.get("reply") or "done"))
+    sys.exit(1 if r.get("kind") == "error" else 0)
+elif cmd == "hands":
+    if arg == "release":
+        call("/hands/release", {})
+    print("hands:", call("/hands")["holder"] or "free")
+else:
+    sys.exit(__doc__)

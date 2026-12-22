@@ -1,0 +1,322 @@
+[
+ {
+  "text": "open slack",
+  "expect": "open_app:Slack"
+ },
+ {
+  "text": "um open slack please",
+  "expect": "open_app:Slack"
+ },
+ {
+  "text": "launch spotify",
+  "expect": "open_app:Spotify"
+ },
+ {
+  "text": "open the notes app",
+  "expect": "open_app:Notes"
+ },
+ {
+  "text": "open chrome",
+  "expect": "open_app:Google Chrome"
+ },
+ {
+  "text": "hey tandem open safari",
+  "expect": "open_app:Safari"
+ },
+ {
+  "text": "open slak",
+  "expect": "open_app:Slack"
+ },
+ {
+  "text": "switch to obsidian",
+  "expect": "open_app:Obsidian"
+ },
+ {
+  "text": "open visual studio code",
+  "expect": "open_app:Visual Studio Code"
+ },
+ {
+  "text": "can you open telegram",
+  "expect": "open_app:Telegram"
+ },
+ {
+  "text": "start whatsapp",
+  "expect": "open_app:WhatsApp"
+ },
+ {
+  "text": "open calender",
+  "expect": "open_app:Calendar"
+ },
+ {
+  "text": "quit slack",
+  "expect": "quit_app:Slack"
+ },
+ {
+  "text": "uh quit spotify",
+  "expect": "quit_app:Spotify"
+ },
+ {
+  "text": "quit the calculator",
+  "expect": "quit_app:Calculator"
+ },
+ {
+  "text": "volume up",
+  "expect": "volume_up"
+ },
+ {
+  "text": "turn the volume up",
+  "expect": "volume_up"
+ },
+ {
+  "text": "louder please",
+  "expect": "volume_up"
+ },
+ {
+  "text": "turn it up",
+  "expect": "volume_up"
+ },
+ {
+  "text": "volume down",
+  "expect": "volume_down"
+ },
+ {
+  "text": "lower the volume",
+  "expect": "volume_down"
+ },
+ {
+  "text": "quieter",
+  "expect": "volume_down"
+ },
+ {
+  "text": "mute",
+  "expect": "mute"
+ },
+ {
+  "text": "um mute the sound",
+  "expect": "mute"
+ },
+ {
+  "text": "unmute",
+  "expect": "unmute"
+ },
+ {
+  "text": "close this tab",
+  "expect": "close_tab"
+ },
+ {
+  "text": "close the window",
+  "expect": "close_tab"
+ },
+ {
+  "text": "close tab",
+  "expect": "close_tab"
+ },
+ {
+  "text": "new tab",
+  "expect": "new_tab"
+ },
+ {
+  "text": "open a new tab",
+  "expect": "new_tab"
+ },
+ {
+  "text": "close the canvas",
+  "expect": "close_canvas"
+ },
+ {
+  "text": "close tandem canvas",
+  "expect": "close_canvas"
+ },
+ {
+  "text": "pause",
+  "expect": "play_pause"
+ },
+ {
+  "text": "pause the music",
+  "expect": "play_pause"
+ },
+ {
+  "text": "play music",
+  "expect": "play_pause"
+ },
+ {
+  "text": "resume",
+  "expect": "play_pause"
+ },
+ {
+  "text": "take a screenshot",
+  "expect": "screenshot"
+ },
+ {
+  "text": "what is the weather in paris",
+  "expect": null
+ },
+ {
+  "text": "what time is it in new york",
+  "expect": null
+ },
+ {
+  "text": "who won the game last night",
+  "expect": null
+ },
+ {
+  "text": "how do i undo a git commit",
+  "expect": null
+ },
+ {
+  "text": "summarize my unread emails",
+  "expect": null
+ },
+ {
+  "text": "draft a reply to a friend about the meeting",
+  "expect": null
+ },
+ {
+  "text": "send a message to a friend on slack saying i am late",
+  "expect": null
+ },
+ {
+  "text": "open slack and send a friend a message",
+  "expect": null
+ },
+ {
+  "text": "open the pull request about slack",
+  "expect": null
+ },
+ {
+  "text": "open the slack channel for the team",
+  "expect": null
+ },
+ {
+  "text": "open my email from yesterday",
+  "expect": null
+ },
+ {
+  "text": "delete the file on my desktop",
+  "expect": null
+ },
+ {
+  "text": "delete all my screenshots",
+  "expect": null
+ },
+ {
+  "text": "quit all apps",
+  "expect": null
+ },
+ {
+  "text": "close all the tabs",
+  "expect": null
+ },
+ {
+  "text": "close the pull request",
+  "expect": null
+ },
+ {
+  "text": "open chrome and search for flights to london",
+  "expect": null
+ },
+ {
+  "text": "play the new album by radiohead on spotify",
+  "expect": null
+ },
+ {
+  "text": "turn the volume up and open spotify",
+  "expect": null
+ },
+ {
+  "text": "mute the call and share my screen",
+  "expect": null
+ },
+ {
+  "text": "what does the volume setting do",
+  "expect": null
+ },
+ {
+  "text": "shut down the computer",
+  "expect": null
+ },
+ {
+  "text": "lock the screen",
+  "expect": null
+ },
+ {
+  "text": "empty the trash",
+  "expect": null
+ },
+ {
+  "text": "buy this on amazon",
+  "expect": null
+ },
+ {
+  "text": "create a new folder called taxes",
+  "expect": null
+ },
+ {
+  "text": "open the settings for slack notifications",
+  "expect": null
+ },
+ {
+  "text": "explain what this error means",
+  "expect": null
+ },
+ {
+  "text": "find the document about the budget",
+  "expect": null
+ },
+ {
+  "text": "move this window to the left",
+  "expect": null
+ },
+ {
+  "text": "email this to a friend",
+  "expect": null
+ },
+ {
+  "text": "open it",
+  "expect": null
+ },
+ {
+  "text": "close it",
+  "expect": null
+ },
+ {
+  "text": "open a pull request",
+  "expect": null
+ },
+ {
+  "text": "what is on my calendar today",
+  "expect": null
+ },
+ {
+  "text": "read me the last message from sarah",
+  "expect": null
+ },
+ {
+  "text": "pause the deployment",
+  "expect": null
+ },
+ {
+  "text": "quit being so slow and tell me what is wrong",
+  "expect": null
+ },
+ {
+  "text": "open obsidian and write a note about the meeting",
+  "expect": null
+ },
+ {
+  "text": "new tab with google maps",
+  "expect": null
+ },
+ {
+  "text": "play something relaxing",
+  "expect": null
+ },
+ {
+  "text": "take a screenshot and send it to a friend",
+  "expect": null
+ },
+ {
+  "text": "open the door",
+  "expect": null
+ }
+]
