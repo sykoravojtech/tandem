@@ -146,6 +146,7 @@ end
 
 ---------------------------------------------------------------- HUD: a dark pill at the top center, with an orb
 local hud, orb, orbTimer, hideTimer, orbSc
+local EVERY_SPACE = { "canJoinAllSpaces", "stationary", "fullScreenAuxiliary" } -- the last one: also over a full-screen app
 local view = { state = "idle", label = "", text = "", err = false, ask = false } -- what the pill shows
 local pts = {} -- orb dots on a unit sphere (Fibonacci lattice). Own code; the idea comes from Thinking Orbs (https://thinkingorbs.com, MIT)
 for k = 1, ORB_DOTS do
@@ -224,7 +225,7 @@ local function drawHud()
   if not hud then
     hud = hs.canvas.new({ x = 0, y = 0, w = 10, h = 10 })
     hud:level(hs.canvas.windowLevels.overlay)
-    hud:behavior({ hs.canvas.windowBehaviors.canJoinAllSpaces, hs.canvas.windowBehaviors.stationary })
+    hud:behavior(EVERY_SPACE)
     hud:mouseCallback(function(_, _, id) if id == "yes" then answer(true) elseif id == "no" then answer(false) end end)
   end
   local pad = 30 * sc -- room for the shadow
@@ -255,7 +256,7 @@ local function drawHud()
   if not orb then
     orb = hs.canvas.new({ x = 0, y = 0, w = 10, h = 10 })
     orb:level(hs.canvas.windowLevels.overlay + 1)
-    orb:behavior({ hs.canvas.windowBehaviors.canJoinAllSpaces, hs.canvas.windowBehaviors.stationary })
+    orb:behavior(EVERY_SPACE)
     orb[1] = { type = "image", imageScaling = "scaleToFit" }
   end
   local hf = hud:frame()
@@ -270,8 +271,10 @@ local function drawHud()
   if hideTimer then hideTimer:stop(); hideTimer = nil end
   if view.state == "idle" and not view.ask then
     hideTimer = hs.timer.doAfter(HIDE_SECS, function()
-      hud:hide(); orb:hide() -- no fade: a show during a fading hide is lost
       if orbTimer then orbTimer:stop(); orbTimer = nil end -- no CPU while the pill is hidden
+      -- Delete, not hide: macOS can move an old window to one Space for good, although it asks for all Spaces (seen 2026-12-23:
+      -- the voice worked, the pill was drawn on a Space that nobody saw). A new window for each appearance repairs that by itself.
+      hud:delete(); orb:delete(); hud, orb = nil, nil
     end)
   end
 end
