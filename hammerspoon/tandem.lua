@@ -213,6 +213,22 @@ local function answer(yes) -- the approval question: Y or the Yes button, N or E
   post("/text", { mode = "control", text = yes and "yes" or "no" })
 end
 
+-- Music: Spotify stops while Tandem talks with you, and plays again when the pill closes. Only if it played before.
+-- osascript runs as its own process: the first use opens a macOS permission window, and that must not block Tandem.
+local talking, musicPaused, musicTask = false, false, nil
+local function music(talk)
+  if talk == talking then return end
+  talking = talk
+  if talk == false and not musicPaused then return end
+  if not hs.application.get("com.spotify.client") then musicPaused = false; return end -- not running: do not open it
+  local function run(script, done) musicTask = hs.task.new("/usr/bin/osascript", done, { "-e", script }); musicTask:start() end
+  local function play() musicPaused = false; run('tell application "Spotify" to play', nil) end
+  if not talk then return play() end
+  run('tell application "Spotify"\nif player state is playing then\npause\nreturn "paused"\nend if\nend tell', function(_, out)
+    if (out or ""):find("paused") then musicPaused = true; if not talking then play() end end -- the talk ended before the pause came
+  end)
+end
+
 local function drawHud()
   local sc = scale()
   local f = screen():frame()
@@ -269,8 +285,10 @@ local function drawHud()
     orbTimer = hs.timer.doEvery(1 / ORB_FPS, function() orb[1].image = orbFrame(orbSc, hs.timer.secondsSinceEpoch()) end)
   end
   if hideTimer then hideTimer:stop(); hideTimer = nil end
+  if view.state ~= "idle" and (state == "speaking" or mode ~= "dictate") then music(true) end
   if view.state == "idle" and not view.ask then
     hideTimer = hs.timer.doAfter(HIDE_SECS, function()
+      music(false)
       if orbTimer then orbTimer:stop(); orbTimer = nil end -- no CPU while the pill is hidden
       -- Delete, not hide: macOS can move an old window to one Space for good, although it asks for all Spaces (seen 2026-12-23:
       -- the voice worked, the pill was drawn on a Space that nobody saw). A new window for each appearance repairs that by itself.
